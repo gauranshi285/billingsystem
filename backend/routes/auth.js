@@ -1,0 +1,6 @@
+import express from 'express'; import jwt from 'jsonwebtoken'; import User from '../models/User.js'; import {protect} from '../middleware/auth.js';
+const r=express.Router();
+r.post('/login',async(req,res)=>{const{email,password}=req.body;const u=await User.findOne({email:email?.toLowerCase()});if(!u||!(await u.match(password)))return res.status(401).json({msg:'Incorrect email or password'});if(!u.isActive)return res.status(403).json({msg:'Account is blocked, admin se baat karo'});if(u.role==='retailer'&&u.planExpiry&&new Date()>u.planExpiry)return res.status(403).json({msg:'Subscription has expired'});u.lastLogin=new Date();await u.save();const token=jwt.sign({id:u._id},process.env.JWT_SECRET,{expiresIn:'7d'});res.json({token,user:{id:u._id,role:u.role,shopName:u.shopName,ownerName:u.ownerName,email:u.email,planExpiry:u.planExpiry}})});
+r.get('/me',protect,(req,res)=>res.json(req.user));
+r.post('/change-password',protect,async(req,res)=>{const u=await User.findById(req.user._id);if(!(await u.match(req.body.oldPassword)))return res.status(400).json({msg:'Current password is incorrect'});u.password=req.body.newPassword;await u.save();res.json({msg:'Password changed successfully'})});
+export default r;

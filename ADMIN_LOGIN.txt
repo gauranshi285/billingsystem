@@ -1,0 +1,9 @@
+MASTER ADMIN LOGIN
+------------------
+Admin ID (Email): admin@billingsystem.com
+Password: Admin@12345
+
+Important:
+1. Set these same values in backend/.env as ADMIN_EMAIL and ADMIN_PASSWORD.
+2. Run: npm run seed (this creates the Master Admin in MongoDB)
+3. Change the password after your first login.

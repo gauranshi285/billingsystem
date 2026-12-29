@@ -1,0 +1,4 @@
+import jwt from 'jsonwebtoken'; import User from '../models/User.js';
+export const protect=async(req,res,next)=>{try{const t=req.headers.authorization?.split(' ')[1];if(!t)return res.status(401).json({msg:'Please log in first'});const d=jwt.verify(t,process.env.JWT_SECRET);req.user=await User.findById(d.id).select('-password');if(!req.user||!req.user.isActive)return res.status(403).json({msg:'Account is blocked'});if(req.user.role==='retailer'&&req.user.planExpiry&&new Date()>req.user.planExpiry)return res.status(403).json({msg:'Subscription expired. Please contact the admin to renew'});next()}catch{res.status(401).json({msg:'Invalid token'})}};
+export const adminOnly=(req,res,next)=>req.user.role==='master_admin'?next():res.status(403).json({msg:'Master Admin access only'});
+export const retailerOnly=(req,res,next)=>req.user.role==='retailer'?next():res.status(403).json({msg:'Retailer access only'});
